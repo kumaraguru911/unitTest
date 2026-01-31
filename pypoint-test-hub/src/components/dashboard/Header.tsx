@@ -1,27 +1,33 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Play, Loader2, FolderOpen, Zap } from 'lucide-react';
+import { Play, Loader2, FolderOpen, Zap, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ConnectionStatus } from '@/types/test';
 
 interface HeaderProps {
   onRunTests: (path: string) => void;
+  onClearResults?: () => void;
   isRunning: boolean;
   connectionStatus: ConnectionStatus;
+  hasResults?: boolean;
 }
 
-export function Header({ onRunTests, isRunning, connectionStatus }: HeaderProps) {
-  const [repositoryPath, setRepositoryPath] = useState('');
+const DEFAULT_TEST_PATH = process.env.NODE_ENV === 'development'
+  ? 'mock_repo/tests'
+  : '';
+
+export function Header({ onRunTests, onClearResults, isRunning, connectionStatus, hasResults }: HeaderProps) {
+  const [testPath, setTestPath] = useState(DEFAULT_TEST_PATH);
 
   const handleRunTests = () => {
-    if (repositoryPath.trim()) {
-      onRunTests(repositoryPath.trim());
+    if (testPath.trim()) {
+      onRunTests(testPath.trim());
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !isRunning && repositoryPath.trim()) {
+    if (e.key === 'Enter' && !isRunning && testPath.trim()) {
       handleRunTests();
     }
   };
@@ -60,9 +66,9 @@ export function Header({ onRunTests, isRunning, connectionStatus }: HeaderProps)
               <FolderOpen className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="text"
-                placeholder="Enter repository path (e.g., /path/to/your/project)"
-                value={repositoryPath}
-                onChange={(e) => setRepositoryPath(e.target.value)}
+                placeholder="Path to tests (e.g., mock_repo or ./backend/mock_repo)"
+                value={testPath}
+                onChange={(e) => setTestPath(e.target.value)}
                 onKeyDown={handleKeyDown}
                 className="pl-10 bg-muted/50 border-border font-mono text-sm h-10"
                 disabled={isRunning}
@@ -71,11 +77,23 @@ export function Header({ onRunTests, isRunning, connectionStatus }: HeaderProps)
           </div>
 
           {/* Run Button & Status */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <ConnectionIndicator status={connectionStatus} />
+            {onClearResults && hasResults && (
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={onClearResults}
+                disabled={isRunning}
+                className="gap-2"
+              >
+                <Trash2 className="h-4 w-4" />
+                Clear
+              </Button>
+            )}
             <Button
               onClick={handleRunTests}
-              disabled={isRunning || !repositoryPath.trim()}
+              disabled={isRunning || !testPath.trim()}
               className="min-w-[140px] gap-2 font-semibold"
               size="lg"
             >

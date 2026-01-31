@@ -91,10 +91,13 @@ function EmptyState({ status }: { status: TestRunStatus }) {
       className="flex flex-col items-center justify-center h-full text-muted-foreground"
     >
       <Terminal className="h-12 w-12 mb-4 opacity-20" />
-      <p className="text-sm font-mono">
+      <p className="text-sm font-mono text-center px-4">
         {status === 'idle' 
-          ? 'Enter a repository path and click "Run Suite" to start testing'
+          ? 'Enter test directory or file path, then click "Run Suite"'
           : 'Waiting for test results...'}
+      </p>
+      <p className="text-xs mt-2 opacity-70">
+        Path must exist. Use test_*.py files.
       </p>
     </motion.div>
   );
@@ -186,7 +189,7 @@ function TestResultRow({ result, index }: TestResultRowProps) {
         {/* Duration */}
         <div className="flex items-center gap-1 text-xs text-muted-foreground font-mono">
           <Clock className="h-3 w-3" />
-          {result.duration.toFixed(2)}ms
+          {(result.duration ?? 0).toFixed(2)}ms
         </div>
       </div>
 

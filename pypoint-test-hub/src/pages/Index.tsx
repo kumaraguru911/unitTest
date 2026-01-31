@@ -2,28 +2,32 @@ import { motion } from 'framer-motion';
 import { useTestRunner } from '@/hooks/useTestRunner';
 import { Header } from '@/components/dashboard/Header';
 import { StatsBar } from '@/components/dashboard/StatsBar';
+import { ResultsChart } from '@/components/dashboard/ResultsChart';
 import { TestFeed } from '@/components/dashboard/TestFeed';
 
 const Index = () => {
-  const { 
-    results, 
-    status, 
-    connectionStatus, 
-    stats, 
-    runTests, 
-    isRunning 
+  const {
+    results,
+    status,
+    connectionStatus,
+    stats,
+    runTests,
+    clearResults,
+    isRunning,
   } = useTestRunner();
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <Header 
-        onRunTests={runTests} 
-        isRunning={isRunning} 
-        connectionStatus={connectionStatus} 
+      <Header
+        onRunTests={runTests}
+        onClearResults={clearResults}
+        isRunning={isRunning}
+        connectionStatus={connectionStatus}
+        hasResults={results.length > 0}
       />
-      
+
       <main className="flex-1 container mx-auto px-6 py-6">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.2 }}
@@ -31,19 +35,29 @@ const Index = () => {
         >
           {/* Stats Bar */}
           <StatsBar stats={stats} />
-          
-          {/* Test Feed - Takes remaining height */}
-          <div className="flex-1 min-h-[500px]">
-            <TestFeed results={results} status={status} />
+
+          {/* Chart + Test Feed Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 flex-1 min-h-[500px]">
+            <div className="lg:col-span-1 order-2 lg:order-1">
+              <ResultsChart stats={stats} />
+            </div>
+            <div className="lg:col-span-3 order-1 lg:order-2">
+              <TestFeed results={results} status={status} />
+            </div>
           </div>
         </motion.div>
       </main>
 
-      {/* Footer */}
       <footer className="border-t border-border py-4">
         <div className="container mx-auto px-6 flex items-center justify-between text-xs text-muted-foreground font-mono">
           <span>PyPoint v1.0.0</span>
-          <span>WebSocket: ws://localhost:8000/ws/run-tests</span>
+          <span>
+            {connectionStatus === 'connected' ? (
+              <span className="text-success">● Connected</span>
+            ) : (
+              <span className="text-muted-foreground">Backend required: localhost:8000</span>
+            )}
+          </span>
         </div>
       </footer>
     </div>

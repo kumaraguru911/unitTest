@@ -65,12 +65,12 @@ export function useTestRunner(options: UseTestRunnerOptions = {}): UseTestRunner
       ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-          
+
           if (data.type === 'test_result') {
             const result: TestResult = {
               name: data.name,
               status: data.status,
-              duration: data.duration,
+              duration: data.duration ?? 0,
               error_message: data.error_message,
               timestamp: new Date(),
             };
@@ -78,9 +78,31 @@ export function useTestRunner(options: UseTestRunnerOptions = {}): UseTestRunner
           } else if (data.type === 'run_complete') {
             setStatus('completed');
           } else if (data.type === 'status') {
-            if (data.status === 'running') {
-              setStatus('running');
-            }
+            if (data.status === 'running') setStatus('running');
+          } else if (data.type === 'error') {
+            setConnectionStatus('error');
+            setStatus('completed');
+            setResults(prev => [
+              ...prev,
+              {
+                name: 'Error',
+                status: 'error' as const,
+                duration: 0,
+                error_message: data.message,
+                timestamp: new Date(),
+              },
+            ]);
+          }
+          // Fallback: raw { name, status } from older backend
+          else if (data.name && data.status) {
+            const result: TestResult = {
+              name: data.name,
+              status: data.status,
+              duration: data.duration ?? 0,
+              error_message: data.error_message,
+              timestamp: new Date(),
+            };
+            setResults(prev => [...prev, result]);
           }
         } catch (e) {
           console.error('Failed to parse WebSocket message:', e);
